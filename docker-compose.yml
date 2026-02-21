@@ -1,0 +1,142 @@
+services:
+  mysql-cursor:
+    image: mysql:8.0
+    container_name: mysql-CURSOR
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "13307:3306"
+    volumes:
+      - mysql-data-cursor:/var/lib/mysql
+      - ./init-db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - microservice-net
+
+  eureka-cursor:
+    build: ./micro-eureka-service
+    image: eureka-cursor
+    container_name: eureka-CURSOR
+    ports:
+      - "18761:8761"
+    environment:
+      SERVER_PORT: 8761
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/ || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+    networks:
+      - microservice-net
+
+  auth-cursor:
+    build: ./micro-auth-service
+    image: auth-cursor
+    container_name: auth-CURSOR
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-cursor:3306/spring_rest?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_INITIALIZATION_MODE: never
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-cursor:8761/eureka/
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+    depends_on:
+      mysql-cursor:
+        condition: service_healthy
+      eureka-cursor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -so /dev/null -w '%{http_code}' http://localhost:9191/auth-api/ | grep -qE '(200|401|302)' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
+    networks:
+      - microservice-net
+
+  item-cursor:
+    build: ./micro-item-service
+    image: item-cursor
+    container_name: item-CURSOR
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-cursor:3306/product_service?useSSL=false&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-cursor:8761/eureka/
+      SECURITY_OAUTH2_RESOURCE_TOKEN_INFO_URI: http://auth-cursor:9191/auth-api/oauth/check_token
+    depends_on:
+      mysql-cursor:
+        condition: service_healthy
+      eureka-cursor:
+        condition: service_healthy
+      auth-cursor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -so /dev/null -w '%{http_code}' http://localhost:8280/item-api/ | grep -qE '(200|401|302)' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+    networks:
+      - microservice-net
+
+  sales-cursor:
+    build: ./micro-sales-service
+    image: sales-cursor
+    container_name: sales-CURSOR
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-cursor:3306/sales_service?useSSL=false&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-cursor:8761/eureka/
+      SECURITY_OAUTH2_RESOURCE_TOKEN_INFO_URI: http://auth-cursor:9191/auth-api/oauth/check_token
+    depends_on:
+      mysql-cursor:
+        condition: service_healthy
+      eureka-cursor:
+        condition: service_healthy
+      auth-cursor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -so /dev/null -w '%{http_code}' http://localhost:8380/sales-api/ | grep -qE '(200|401|302)' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+    networks:
+      - microservice-net
+
+  gateway-cursor:
+    build: ./micro-gateway-service
+    image: gateway-cursor
+    container_name: gateway-CURSOR
+    ports:
+      - "18180:8180"
+    environment:
+      SERVER_PORT: 8180
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-cursor:8761/eureka/
+    depends_on:
+      eureka-cursor:
+        condition: service_healthy
+      auth-cursor:
+        condition: service_healthy
+      item-cursor:
+        condition: service_healthy
+      sales-cursor:
+        condition: service_healthy
+    networks:
+      - microservice-net
+
+volumes:
+  mysql-data-cursor:
+
+networks:
+  microservice-net:
+    driver: bridge

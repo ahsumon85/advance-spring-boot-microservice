@@ -1,0 +1,14 @@
+[
+    {
+        "itemId": 9900000001,
+        "itemName": "TestItem1",
+        "itemSize": "M",
+        "sales": null
+    },
+    {
+        "itemId": 9900000002,
+        "itemName": "TestItem2",
+        "itemSize": "L",
+        "sales": null
+    }
+]

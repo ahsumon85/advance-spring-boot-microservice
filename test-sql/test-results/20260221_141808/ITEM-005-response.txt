@@ -1,0 +1,6 @@
+{
+    "message": "INCORRECT_REQUEST",
+    "details": [
+        "No record found for given id: 9900000001"
+    ]
+}

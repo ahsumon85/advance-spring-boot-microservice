@@ -1,0 +1,10 @@
+ITEM-001|PASS|HTTP:200|setup:true|api:true|teardown:true
+ITEM-002|PASS|HTTP:200|setup:true|api:true|teardown:true
+ITEM-003|PASS|HTTP:200|setup:true|api:true|teardown:true
+ITEM-004|PASS|HTTP:200|setup:true|api:true|teardown:true
+ITEM-005|PASS|HTTP:200|setup:true|api:true|teardown:true
+SALES-001|PASS|HTTP:200|setup:true|api:true|teardown:true
+SALES-002|PASS|HTTP:200|setup:true|api:true|teardown:true
+SALES-003|PASS|HTTP:200|setup:true|api:true|teardown:true
+SALES-004|PASS|HTTP:200|setup:true|api:true|teardown:true
+SALES-005|PASS|HTTP:200|setup:true|api:true|teardown:true

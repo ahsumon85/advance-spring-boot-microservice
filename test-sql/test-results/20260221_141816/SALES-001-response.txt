@@ -1,0 +1,3 @@
+=== SALES-001: GET /sales-api/sales/find ===
+[{"saleId":9900000001,"price":"1000","productName":"SkillTestProduct-A"},{"saleId":9900000002,"price":"2000","productName":"SkillTestProduct-B"}]
+HTTP_STATUS: 200

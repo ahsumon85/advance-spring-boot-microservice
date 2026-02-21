@@ -1,0 +1,3 @@
+=== SALES-005: DELETE /sales-api/sales/delete/9900000001 ===
+{"message":"Sales has been deleted successfully!","status":200}
+HTTP_STATUS: 200

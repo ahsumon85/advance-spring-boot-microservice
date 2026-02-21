@@ -1,0 +1,3 @@
+=== SALES-003: GET /sales-api/sales/find/by-id?id=9900000001 ===
+{"saleId":9900000001,"price":"1000","productName":"SkillTestProduct-A"}
+HTTP_STATUS: 200

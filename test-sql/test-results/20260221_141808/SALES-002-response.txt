@@ -1,0 +1,3 @@
+=== SALES-002: POST /sales-api/sales/add ===
+{"message":"Sales has been saved successfully!","status":201}
+HTTP_STATUS: 200
